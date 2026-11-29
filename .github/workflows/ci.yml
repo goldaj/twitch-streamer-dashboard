@@ -1,9 +1,10 @@
-name: Health widget tests
+name: Streamer suite tests
 on:
   push:
-    branches: [develop, "feat/**"]
+    branches: [main, develop, "feat/**", "fix/**"]
   pull_request:
-    branches: [develop, main]
+    branches: [main, develop]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

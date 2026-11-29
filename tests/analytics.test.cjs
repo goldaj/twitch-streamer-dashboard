@@ -1,5 +1,5 @@
 const t=require("node:test"),a=require("node:assert/strict");
-const C=require("../src/core.js"),A=require("../src/analytics.js");
+const C=require("../modules/stream-desk/src/core.js"),A=require("../modules/stream-desk/src/analytics.js");
 
 function completed(){
  const c=C.controller(C.newSession("streamer",0));
@@ -62,4 +62,12 @@ t("empty session is safe, and malformed timestamps fail closed",()=>{
  a.equal(s.eventsPerHour,0);
  a.equal(s.buckets.length,1);
  a.throws(()=>A.analyze(c,Infinity),RangeError);
+});
+
+t("analytics rejects open-before-closed and overlapping segments",()=>{
+ const base={version:1,channel:"streamer",created:0,status:"live",events:[]};
+ a.throws(()=>A.analyze({...base,segments:[{start:1000,end:null},{start:2000,end:3000}]},5000),TypeError);
+ a.throws(()=>A.analyze({...base,status:"ended",segments:[{start:1000,end:4000},{start:3000,end:5000}]},5000),TypeError);
+ const good=A.analyze({...base,segments:[{start:1000,end:2000},{start:3000,end:null}]},6000);
+ a.equal(good.activeMs,4000);
 });

@@ -5,14 +5,21 @@ function isTime(n){return Number.isSafeInteger(n)&&n>=0&&n<=8640000000000000;}
 function channelName(s){if(typeof s!=="string"||!/^[a-z0-9_]{3,25}$/i.test(s.trim()))throw new TypeError("Invalid Twitch channel");return s.trim().toLowerCase();}
 function validate(input){
  const d=typeof input==="string"?JSON.parse(input):input;
- if(!d||d.version!==1||!["idle","live","paused","ended"].includes(d.status)||!isTime(d.created))throw new TypeError("Invalid session");
- channelName(d.channel);
+ if(!d||typeof d!=="object"||Array.isArray(d)||d.version!==1||!["idle","live","paused","ended"].includes(d.status)||!isTime(d.created))throw new TypeError("Invalid session");
+ const channel=channelName(d.channel);
  if(!Array.isArray(d.segments)||!Array.isArray(d.events)||d.segments.length>LIMIT||d.events.length>LIMIT)throw new TypeError("Invalid records");
- let last=d.created,open=0;
- for(const s of d.segments){if(!isTime(s.start)||s.start<last||!(s.end===null||isTime(s.end))||s.end!==null&&s.end<s.start)throw new TypeError("Invalid segment");if(s.end===null)open++;last=s.end===null?s.start:s.end;}
- if(open>1||(d.status==="live")!==(open===1)||d.status!=="live"&&d.segments.some(s=>s.end===null))throw new TypeError("Invalid open session");
- for(const e of d.events)if(!TYPES.includes(e.type)||!isTime(e.at)||typeof e.note!=="string"||e.note.length>160)throw new TypeError("Invalid event");
- return JSON.parse(JSON.stringify(d));
+ if(d.status==="idle"&&(d.segments.length||d.events.length)||d.status!=="idle"&&!d.segments.length)throw new TypeError("Invalid session state");
+ let last=d.created;
+ for(let i=0;i<d.segments.length;i++){
+  const s=d.segments[i];
+  if(!s||typeof s!=="object"||Array.isArray(s)||!isTime(s.start)||s.start<last||!(s.end===null||isTime(s.end))||s.end!==null&&s.end<s.start)throw new TypeError("Invalid segment");
+  // Only the final segment of a live session can be open. An open segment
+  // followed by a closed segment would count overlapping time twice.
+  if((s.end===null)!==(d.status==="live"&&i===d.segments.length-1))throw new TypeError("Invalid open session");
+  last=s.end===null?s.start:s.end;
+ }
+ for(const event of d.events)if(!event||typeof event!=="object"||Array.isArray(event)||!TYPES.includes(event.type)||!isTime(event.at)||typeof event.note!=="string"||event.note.length>160)throw new TypeError("Invalid event");
+ const copy=JSON.parse(JSON.stringify(d));copy.channel=channel;return copy;
 }
 function newSession(channel,at=Date.now()){if(!isTime(at))throw new RangeError("Invalid timestamp");return{version:1,channel:channelName(channel),created:at,status:"idle",segments:[],events:[]};}
 function controller(initial){
@@ -23,7 +30,7 @@ function controller(initial){
   return {channel:state.channel,status:state.status,elapsedMs,counts:Object.fromEntries(TYPES.map(t=>[t,state.events.filter(e=>e.type===t).length])),events:state.events.map(e=>({...e})),created:state.created};}
  function start(at=Date.now()){return transaction(d=>{if(!["idle","paused"].includes(d.status))throw new Error("Invalid state");const last=d.segments.at(-1);if(!isTime(at)||at<d.created||last&&at<last.end)throw new RangeError("Clock moved backwards");d.status="live";d.segments.push({start:at,end:null});});}
  function pause(at=Date.now()){return transaction(d=>{if(d.status!=="live")throw new Error("Invalid state");const s=d.segments.at(-1);if(!isTime(at)||at<s.start)throw new RangeError("Invalid pause");s.end=at;d.status="paused";});}
- function finish(at=Date.now()){return transaction(d=>{if(!["live","paused"].includes(d.status))throw new Error("Invalid state");if(d.status==="live"){const s=d.segments.at(-1);if(!isTime(at)||at<s.start)throw new RangeError("Invalid finish");s.end=at;}d.status="ended";});}
+ function finish(at=Date.now()){return transaction(d=>{if(!["live","paused"].includes(d.status))throw new Error("Invalid state");const s=d.segments.at(-1);if(!isTime(at)||at<(s.end??s.start))throw new RangeError("Invalid finish");if(d.status==="live")s.end=at;d.status="ended";});}
  function record(type,note="",at=Date.now()){return transaction(d=>{if(d.status!=="live")throw new Error("Not live");if(!TYPES.includes(type))throw new RangeError("Invalid event");if(!isTime(at)||at<d.segments.at(-1).start)throw new RangeError("Invalid time");if(d.events.length===LIMIT)throw new RangeError("Too many events");d.events.push({type,note:String(note).trim().slice(0,160).replace(/[\u0000-\u001f]/g," "),at});});}
  function exportJson(){return JSON.stringify(state,null,2)+"\n";}
  return Object.freeze({snapshot,start,pause,finish,record,exportJson});
