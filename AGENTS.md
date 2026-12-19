@@ -15,3 +15,8 @@ README.md, docs/PRODUCT.md, docs/ARCHITECTURE.md, docs/RESEARCH.md, docs/CODEX_A
 - Normalisation audio, autres widgets et analytics hors P0. Modération soumise aux permissions et protections contre les abus.
 - Les données du Stream Desk sont saisies manuellement ; aucune prétention à des métriques Twitch automatiques. Les sessions importées doivent avoir des segments non chevauchants ; un segment ouvert est exclusivement le dernier d'une session live. Conserver les sauvegardes invalides sans les écraser.
 - Les documents sous docs/merge-archive et les audits datés sont historiques. Ne pas suivre leurs anciennes instructions de branches ou de PR.
+
+
+## Socle commun des agents
+
+Lorsque le référentiel privé du propriétaire est accessible via un accès autorisé ou une installation locale, charger ses instructions et les skills pertinents à une révision approuvée. Les règles locales, autorisations, branches et validations restent prioritaires. Signaler les accès manquants et ne pas publier de contenu privé. Cette intégration ne constitue pas une autorisation de déploiement, d'opération financière ou d'expérimentation.
