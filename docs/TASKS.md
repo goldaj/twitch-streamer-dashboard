@@ -19,3 +19,5 @@ P1 cockpit ; P2 compteurs, subathon, overlay privé, Discord ; P3/R&D cohérence
 
 ## Acceptation
 Vert seulement avec preuve récente Twitch + OBS + réception viewer ; orange sur incident confirmé en live ; rouge sur arrêt involontaire confirmé ; gris si preuve insuffisante. Aucun lecteur caché. Tester réellement avant toute annonce de fonctionnement en production.
+
+- [x] 2026-12-26 — Reproduire le contrat statique des modules hors ligne (voir PROJECT_TOOLKIT.md).
