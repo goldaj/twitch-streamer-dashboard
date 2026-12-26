@@ -11,3 +11,7 @@ Voir [CODEX_ACTIVE_WORK.md](CODEX_ACTIVE_WORK.md) et [TASKS.md](TASKS.md) pour l
 - Les PR et documents datés d'octobre sont historiques ; conserver leurs preuves sans les interpréter comme des instructions courantes.
 
 Aucun test Twitch/OBS authentifié, navigateur réel ou packaging n'est attesté par cette consolidation. Les tests automatisés valident les contrats simulés.
+
+## 2026-12-26 — QA facultative
+
+Contrat statique de Stream Health et Stream Desk vérifié sur 3 fichiers et 4 scripts, 19 attentes absentes refusées, 5 cas synthétiques de parité et 48 tests locaux réussis. Aucun accès Twitch ou OBS réel. Voir [le protocole](../PROJECT_TOOLKIT.md). Le P0 et les essais réels restent inchangés.

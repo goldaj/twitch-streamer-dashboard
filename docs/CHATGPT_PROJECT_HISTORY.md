@@ -71,3 +71,10 @@ Aucune conversation ancienne non accessible n'est inventée. Pas de secret, capt
 - Le propriétaire confirme que la vision de develop est la bonne et valide la consolidation : garder tout le code, remettre la santé en P0, isoler Stream Desk et corriger le validateur. main et develop doivent être exactement identiques à la livraison.
 - Le commit préserve les deux historiques. Le module statistique n'est pas supprimé ; ses événements restent manuels.
 - Le validateur refuse tout segment ouvert non final, les chevauchements et les états incohérents ; les tests couvrent le double comptage, l'archive et l'analyse. Le stockage invalide est protégé avec récupération explicite. CI unique sur main/develop/branches de travail. Aucune connexion OBS/Twitch réelle.
+
+## 2026-12-26 — Vérifier la parité du contrat statique des modules
+
+Date de séance, heures individuelles non disponibles. Résumés limités à ce dépôt, hors échanges privés, identifiants et sorties brutes.
+
+- **Utilisateur** (résumé) — Vérifier l’existant, avancer dépôt par dépôt, tester la parité et documenter la reprise. Étendre ensuite la passe et fusionner les intégrations contrôlées.
+- **Assistant** (résumé) — Contrat statique de Stream Health et Stream Desk vérifié sur 3 fichiers et 4 scripts, 19 attentes absentes refusées, 5 cas synthétiques de parité et 48 tests locaux réussis. Aucun accès Twitch ou OBS réel. [Protocole, limites et retour arrière](../PROJECT_TOOLKIT.md).
